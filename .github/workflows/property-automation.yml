@@ -8,9 +8,9 @@ permissions:
   contents: write
 
 on:
-  # 매일 자정 1분에 자동 실행
+  # 매일 00:23~00:34(KST) 랜덤 실행
   schedule:
-    - cron: '1 15 * * *'  # UTC 15:01 = KST 00:01
+    - cron: '23 15 * * *'  # UTC 15:23 = KST 00:23
 
   # 수동 실행 (테스트용)
   workflow_dispatch:
@@ -94,6 +94,13 @@ jobs:
           echo "properties=${{ needs.check-schedule.outputs.properties }}" >> $GITHUB_OUTPUT
           echo "source=scheduled" >> $GITHUB_OUTPUT
         fi
+    
+    - name: Random delay (00:23 ~ 00:34 KST)
+      if: github.event_name == 'schedule'
+      run: |
+        DELAY=$((RANDOM % 661))
+        echo "⏳ 랜덤 대기: ${DELAY}초 ($((DELAY / 60))분 $((DELAY % 60))초)"
+        sleep $DELAY
     
     - name: Run multi-property automation
       id: automation_run
